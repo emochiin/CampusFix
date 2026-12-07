@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini Issue Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+    <header>
+        <h1>Mini Issue Tracker</h1>
+        <p class="subtitle">Aufgaben erfassen, bearbeiten und gemeinsam abschließen.</p>
+    </header>
+
+    <section class="create-section" aria-labelledby="create-heading">
+        <h2 id="create-heading">Neues Issue</h2>
+        <form id="issue-form">
+            <label for="title">Titel</label>
+            <input id="title" name="title" autocomplete="off">
+
+            <label for="description">Beschreibung</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+
+            <button type="submit">Issue anlegen</button>
+            <p id="form-message" class="message" role="status"></p>
+        </form>
+    </section>
+
+    <section aria-labelledby="issues-heading">
+        <div class="section-heading">
+            <h2 id="issues-heading">Issues</h2>
+            <button id="reload-button" class="secondary" type="button">Neu laden</button>
+        </div>
+        <div id="issue-list" class="issue-list" aria-live="polite"></div>
+    </section>
+</main>
+
+<template id="issue-template">
+    <article class="issue-card">
+        <div>
+            <h3></h3>
+            <p class="description"></p>
+        </div>
+        <label>
+            Status
+            <select>
+                <option value="OPEN">Offen</option>
+                <option value="IN_PROGRESS">In Bearbeitung</option>
+                <option value="DONE">Erledigt</option>
+            </select>
+        </label>
+    </article>
+</template>
+
+<script src="/app.js"></script>
+</body>
+</html>

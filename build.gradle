@@ -1,0 +1,29 @@
+plugins {
+    id 'application'
+}
+
+group = 'de.hawhamburg.se'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation 'io.javalin:javalin-bundle:7.2.3'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+}
+
+application {
+    mainClass = 'de.hawhamburg.se.issuetracker.Application'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
