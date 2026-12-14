@@ -25,6 +25,7 @@ public final class Application {
             config.routes.get("/api/issues", controller::getAll);
             config.routes.post("/api/issues", controller::create);
             config.routes.put("/api/issues/{id}", controller::update);
+            config.routes.delete("/api/issues/{id}", controller::delete);
             config.routes.patch("/api/issues/{id}/status", controller::updateStatus);
 
             config.routes.exception(IllegalArgumentException.class, (exception, context) ->

@@ -88,6 +88,12 @@ public final class IssueRepository {
         return updatedIssue;
     }
 
+    public void delete(UUID id) {
+        if (issues.remove(id) == null) {
+            throw new NoSuchElementException("Issue nicht gefunden.");
+        }
+    }
+
     private static void validate(String title, String description, String roomNumber, Prio prio, Building building, Category category) {
         requireText(title, "Der Titel darf nicht leer sein.");
         requireText(description, "Die Beschreibung darf nicht leer sein.");

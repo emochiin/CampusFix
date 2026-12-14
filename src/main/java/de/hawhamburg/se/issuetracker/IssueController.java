@@ -56,6 +56,13 @@ public final class IssueController {
         context.json(issue);
     }
 
+    public void delete(Context context) {
+        var issueId = parseIssueId(context.pathParam("id"));
+        repository.delete(issueId);
+
+        context.status(HttpStatus.NO_CONTENT);
+    }
+
     private UUID parseIssueId(String value) {
         try {
             return UUID.fromString(value);
