@@ -1,5 +1,6 @@
 package de.hawhamburg.se.issuetracker;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -14,13 +15,24 @@ public final class IssueRepository {
                 .sorted(Comparator.comparing(Issue::title, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
-
-    public Issue create(String title, String description) {
+    public Issue create(String title, String description, String roomNumber, Prio prio,  Building building, Category category, String comment) {
+        requireText(title, "Der Titel darf nicht leer sein.");
+        requireText(description, "Die Beschreibung darf nicht leer sein.");
+        requireText(roomNumber, "Die Raumnummer darf nicht leer sein.");
+        if (prio == null) throw new IllegalArgumentException("Die Priorität darf nicht leer sein.");
+        if (building == null) throw new IllegalArgumentException("Das Gebäude darf nicht leer sein.");
+        if (category == null) throw new IllegalArgumentException("Die Kategorie darf nicht leer sein.");
         var issue = new Issue(
                 UUID.randomUUID(),
                 title,
-                description == null ? "" : description,
-                IssueStatus.OPEN
+                description,
+                IssueStatus.OPEN,
+                roomNumber,
+                prio,
+                building,
+                category,
+                comment,
+                Instant.now()
         );
 
         issues.put(issue.id(), issue);
@@ -37,7 +49,13 @@ public final class IssueRepository {
                         currentIssue.id(),
                         currentIssue.title(),
                         currentIssue.description(),
-                        status
+                        status,
+                        currentIssue.roomNumber(),
+                        currentIssue.prio(),
+                        currentIssue.building(),
+                        currentIssue.category(),
+                        currentIssue.comment(),
+                        currentIssue.createdAt()
                 )
         );
 
@@ -46,5 +64,10 @@ public final class IssueRepository {
         }
 
         return updatedIssue;
+    }
+    private static void requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(message);
+        }
     }
 }

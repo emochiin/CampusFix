@@ -18,7 +18,15 @@ public final class IssueController {
 
     public void create(Context context) {
         var request = context.bodyAsClass(CreateIssueRequest.class);
-        var issue = repository.create(request.title(), request.description());
+        var issue = repository.create(
+                request.title(),
+                request.description(),
+                request.roomNumber(),
+                request.prio(),
+                request.building(),
+                request.category(),
+                request.comment()
+            );
 
         context.status(HttpStatus.CREATED).json(issue);
     }

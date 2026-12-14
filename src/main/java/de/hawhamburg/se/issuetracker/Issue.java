@@ -1,6 +1,7 @@
 package de.hawhamburg.se.issuetracker;
 
-import java.sql.Timestamp;
+
+import java.time.Instant;
 import java.util.UUID;
 
 public record Issue(
@@ -13,6 +14,6 @@ public record Issue(
         Building building,
         Category category,
         String comment,
-        Timestamp createdAT
+        Instant createdAt
 ) {
 }
