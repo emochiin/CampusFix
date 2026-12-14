@@ -26,7 +26,7 @@ public final class IssueController {
                 request.building(),
                 request.category(),
                 request.comment()
-            );
+        );
 
         context.status(HttpStatus.CREATED).json(issue);
     }

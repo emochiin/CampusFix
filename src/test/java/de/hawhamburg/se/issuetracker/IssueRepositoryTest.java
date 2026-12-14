@@ -13,7 +13,10 @@ class IssueRepositoryTest {
     void createsAnOpenIssue() {
         var repository = new IssueRepository();
 
-        var issue = repository.create("Tests schreiben", "Repository testen");
+        var issue = repository.create(
+                "Tests schreiben", "Repository testen", "A1.01",
+                Prio.HOCH, Building.NEU, Category.TECHNIK, null
+        );
 
         assertEquals("Tests schreiben", issue.title());
         assertEquals(IssueStatus.OPEN, issue.status());
@@ -23,7 +26,10 @@ class IssueRepositoryTest {
     @Test
     void updatesTheIssueStatus() {
         var repository = new IssueRepository();
-        var issue = repository.create("Review durchführen", "Diff prüfen");
+        var issue = repository.create(
+                "Review durchführen", "Diff prüfen", "B2.03",
+                Prio.MITTEL, Building.ALT, Category.SONSTIGES, null
+        );
 
         var updatedIssue = repository.updateStatus(issue.id(), IssueStatus.DONE);
 

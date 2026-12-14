@@ -1,6 +1,5 @@
 package de.hawhamburg.se.issuetracker;
 
-
 import java.time.Instant;
 import java.util.UUID;
 

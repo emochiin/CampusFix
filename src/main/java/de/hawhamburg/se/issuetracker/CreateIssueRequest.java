@@ -1,7 +1,5 @@
 package de.hawhamburg.se.issuetracker;
 
-import java.sql.Timestamp;
-
 public record CreateIssueRequest(
         String title,
         String description,

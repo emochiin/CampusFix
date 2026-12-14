@@ -15,7 +15,8 @@ public final class IssueRepository {
                 .sorted(Comparator.comparing(Issue::title, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
-    public Issue create(String title, String description, String roomNumber, Prio prio,  Building building, Category category, String comment) {
+
+    public Issue create(String title, String description, String roomNumber, Prio prio, Building building, Category category, String comment) {
         requireText(title, "Der Titel darf nicht leer sein.");
         requireText(description, "Die Beschreibung darf nicht leer sein.");
         requireText(roomNumber, "Die Raumnummer darf nicht leer sein.");
@@ -65,6 +66,7 @@ public final class IssueRepository {
 
         return updatedIssue;
     }
+
     private static void requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(message);
