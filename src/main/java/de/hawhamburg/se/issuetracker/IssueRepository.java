@@ -3,6 +3,7 @@ package de.hawhamburg.se.issuetracker;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,8 +12,21 @@ public final class IssueRepository {
     private final ConcurrentHashMap<UUID, Issue> issues = new ConcurrentHashMap<>();
 
     public List<Issue> findAll() {
+        return findAll(IssueFilter.none(), IssueSortField.TITLE, false);
+    }
+
+    public List<Issue> findAll(IssueFilter filter, IssueSortField sortField, boolean descending) {
+        var comparator = comparatorFor(sortField)
+                .thenComparing(Issue::title, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(Issue::createdAt);
+
+        if (descending) {
+            comparator = comparator.reversed();
+        }
+
         return issues.values().stream()
-                .sorted(Comparator.comparing(Issue::title, String.CASE_INSENSITIVE_ORDER))
+                .filter(issue -> matches(issue, filter))
+                .sorted(comparator)
                 .toList();
     }
 
@@ -92,6 +106,34 @@ public final class IssueRepository {
         if (issues.remove(id) == null) {
             throw new NoSuchElementException("Issue nicht gefunden.");
         }
+    }
+
+    private static boolean matches(Issue issue, IssueFilter filter) {
+        return (filter.statuses().isEmpty() || filter.statuses().contains(issue.status()))
+                && (filter.prios().isEmpty() || filter.prios().contains(issue.prio()))
+                && (filter.buildings().isEmpty() || filter.buildings().contains(issue.building()))
+                && (filter.categories().isEmpty() || filter.categories().contains(issue.category()))
+                && matchesRoomNumber(issue.roomNumber(), filter.roomNumber());
+    }
+
+    private static boolean matchesRoomNumber(String roomNumber, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+
+        return roomNumber.toLowerCase(Locale.ROOT).contains(search.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static Comparator<Issue> comparatorFor(IssueSortField sortField) {
+        return switch (sortField) {
+            case TITLE -> Comparator.comparing(Issue::title, String.CASE_INSENSITIVE_ORDER);
+            case CREATED_AT -> Comparator.comparing(Issue::createdAt);
+            case ROOM_NUMBER -> Comparator.comparing(Issue::roomNumber, String.CASE_INSENSITIVE_ORDER);
+            case PRIO -> Comparator.comparing(Issue::prio);
+            case BUILDING -> Comparator.comparing(Issue::building);
+            case CATEGORY -> Comparator.comparing(Issue::category);
+            case STATUS -> Comparator.comparing(Issue::status);
+        };
     }
 
     private static void validate(String title, String description, String roomNumber, Prio prio, Building building, Category category) {
