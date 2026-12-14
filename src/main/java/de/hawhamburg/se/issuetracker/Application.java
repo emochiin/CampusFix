@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.http.HttpStatus;
 import io.javalin.http.staticfiles.Location;
 
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -12,7 +13,7 @@ public final class Application {
     }
 
     public static void main(String[] args) {
-        var repository = new IssueRepository();
+        var repository = new IssueRepository(Path.of("data", "issues.json"));
         var controller = new IssueController(repository);
 
         var app = Javalin.create(config -> {

@@ -1,5 +1,14 @@
 package de.hawhamburg.se.issuetracker;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -9,7 +18,22 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class IssueRepository {
+    private static final ObjectMapper MAPPER = new ObjectMapper()
+            .findAndRegisterModules()
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
     private final ConcurrentHashMap<UUID, Issue> issues = new ConcurrentHashMap<>();
+    private final Path file;
+
+    public IssueRepository() {
+        this.file = null;
+    }
+
+    public IssueRepository(Path file) {
+        this.file = file;
+        load();
+    }
 
     public List<Issue> findAll() {
         return findAll(IssueFilter.none(), IssueSortField.TITLE, false);
@@ -58,6 +82,7 @@ public final class IssueRepository {
         );
 
         issues.put(issue.id(), issue);
+        save();
         return issue;
     }
 
@@ -85,6 +110,7 @@ public final class IssueRepository {
             throw new NoSuchElementException("Issue nicht gefunden.");
         }
 
+        save();
         return updatedIssue;
     }
 
@@ -110,12 +136,47 @@ public final class IssueRepository {
             throw new NoSuchElementException("Issue nicht gefunden.");
         }
 
+        save();
         return updatedIssue;
     }
 
     public void delete(UUID id) {
         if (issues.remove(id) == null) {
             throw new NoSuchElementException("Issue nicht gefunden.");
+        }
+
+        save();
+    }
+
+    private void load() {
+        if (!Files.exists(file)) {
+            return;
+        }
+
+        try {
+            List<Issue> loaded = MAPPER.readValue(file.toFile(), new TypeReference<>() {
+            });
+            for (var issue : loaded) {
+                issues.put(issue.id(), issue);
+            }
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Die Datei " + file + " konnte nicht gelesen werden.", exception);
+        }
+    }
+
+    private synchronized void save() {
+        if (file == null) {
+            return;
+        }
+
+        try {
+            var parent = file.toAbsolutePath().getParent();
+            Files.createDirectories(parent);
+            var temporaryFile = Files.createTempFile(parent, "issues", ".tmp");
+            MAPPER.writeValue(temporaryFile.toFile(), List.copyOf(issues.values()));
+            Files.move(temporaryFile, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Die Issues konnten nicht gespeichert werden.", exception);
         }
     }
 
