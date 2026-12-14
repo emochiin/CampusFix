@@ -41,6 +41,10 @@ public final class IssueController {
         context.json(repository.findAll(filter, sortField, descending));
     }
 
+    public void getStatistics(Context context) {
+        context.json(repository.statistics());
+    }
+
     public void create(Context context) {
         var request = context.bodyAsClass(CreateIssueRequest.class);
         var issue = repository.create(

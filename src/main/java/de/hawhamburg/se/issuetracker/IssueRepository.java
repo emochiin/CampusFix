@@ -30,6 +30,17 @@ public final class IssueRepository {
                 .toList();
     }
 
+    public IssueStatistics statistics() {
+        var all = List.copyOf(issues.values());
+        long total = all.size();
+        long open = countByStatus(all, IssueStatus.OPEN);
+        long inProgress = countByStatus(all, IssueStatus.IN_PROGRESS);
+        long solved = countByStatus(all, IssueStatus.DONE);
+        long solvedQuote = total == 0 ? 0 : Math.round(solved * 100.0 / total);
+
+        return new IssueStatistics(total, open, inProgress, solved, solvedQuote);
+    }
+
     public Issue create(String title, String description, String roomNumber, Prio prio, Building building, Category category, String comment) {
         validate(title, description, roomNumber, prio, building, category);
 
@@ -106,6 +117,12 @@ public final class IssueRepository {
         if (issues.remove(id) == null) {
             throw new NoSuchElementException("Issue nicht gefunden.");
         }
+    }
+
+    private static long countByStatus(List<Issue> issues, IssueStatus status) {
+        return issues.stream()
+                .filter(issue -> issue.status() == status)
+                .count();
     }
 
     private static boolean matches(Issue issue, IssueFilter filter) {
