@@ -39,6 +39,23 @@ public final class IssueController {
         context.json(issue);
     }
 
+    public void update(Context context) {
+        var issueId = parseIssueId(context.pathParam("id"));
+        var request = context.bodyAsClass(UpdateIssueRequest.class);
+        var issue = repository.update(
+                issueId,
+                request.title(),
+                request.description(),
+                request.roomNumber(),
+                request.prio(),
+                request.building(),
+                request.category(),
+                request.comment()
+        );
+
+        context.json(issue);
+    }
+
     private UUID parseIssueId(String value) {
         try {
             return UUID.fromString(value);

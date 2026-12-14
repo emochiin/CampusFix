@@ -17,12 +17,8 @@ public final class IssueRepository {
     }
 
     public Issue create(String title, String description, String roomNumber, Prio prio, Building building, Category category, String comment) {
-        requireText(title, "Der Titel darf nicht leer sein.");
-        requireText(description, "Die Beschreibung darf nicht leer sein.");
-        requireText(roomNumber, "Die Raumnummer darf nicht leer sein.");
-        if (prio == null) throw new IllegalArgumentException("Die Priorität darf nicht leer sein.");
-        if (building == null) throw new IllegalArgumentException("Das Gebäude darf nicht leer sein.");
-        if (category == null) throw new IllegalArgumentException("Die Kategorie darf nicht leer sein.");
+        validate(title, description, roomNumber, prio, building, category);
+
         var issue = new Issue(
                 UUID.randomUUID(),
                 title,
@@ -65,6 +61,46 @@ public final class IssueRepository {
         }
 
         return updatedIssue;
+    }
+
+    public Issue update(UUID id, String title, String description, String roomNumber, Prio prio, Building building, Category category, String comment) {
+        validate(title, description, roomNumber, prio, building, category);
+
+        var updatedIssue = issues.computeIfPresent(id, (ignored, currentIssue) ->
+                new Issue(
+                        currentIssue.id(),
+                        title,
+                        description,
+                        currentIssue.status(),
+                        roomNumber,
+                        prio,
+                        building,
+                        category,
+                        comment,
+                        currentIssue.createdAt()
+                )
+        );
+
+        if (updatedIssue == null) {
+            throw new NoSuchElementException("Issue nicht gefunden.");
+        }
+
+        return updatedIssue;
+    }
+
+    private static void validate(String title, String description, String roomNumber, Prio prio, Building building, Category category) {
+        requireText(title, "Der Titel darf nicht leer sein.");
+        requireText(description, "Die Beschreibung darf nicht leer sein.");
+        requireText(roomNumber, "Die Raumnummer darf nicht leer sein.");
+        requireValue(prio, "Die Priorität darf nicht leer sein.");
+        requireValue(building, "Das Gebäude darf nicht leer sein.");
+        requireValue(category, "Die Kategorie darf nicht leer sein.");
+    }
+
+    private static void requireValue(Object value, String message) {
+        if (value == null) {
+            throw new IllegalArgumentException(message);
+        }
     }
 
     private static void requireText(String value, String message) {
