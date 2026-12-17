@@ -3,33 +3,82 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mini Issue Tracker</title>
+    <title>CampusFix</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
     <header>
-        <h1>Mini Issue Tracker</h1>
-        <p class="subtitle">Aufgaben erfassen, bearbeiten und gemeinsam abschließen.</p>
+        <h1>CampusFix</h1>
+        <p class="subtitle">Mängel auf dem Campus melden und den Bearbeitungsstand verfolgen.</p>
     </header>
 
+    <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Überblick</h2>
+        <dl id="issue-stats" class="stats">
+            <div class="stat"><dt>Gesamt</dt><dd data-stat="total">–</dd></div>
+            <div class="stat" data-status="OPEN"><dt>Offen</dt><dd data-stat="open">–</dd></div>
+            <div class="stat" data-status="IN_PROGRESS"><dt>In Bearbeitung</dt><dd data-stat="inProgress">–</dd></div>
+            <div class="stat" data-status="DONE"><dt>Erledigt</dt><dd data-stat="solved">–</dd></div>
+        </dl>
+        <p id="solved-quote" class="subtitle"></p>
+    </section>
+
     <section class="create-section" aria-labelledby="create-heading">
-        <h2 id="create-heading">Neues Issue</h2>
+        <h2 id="create-heading">Neue Meldung</h2>
         <form id="issue-form">
             <label for="title">Titel</label>
-            <input id="title" name="title" autocomplete="off">
+            <input id="title" name="title" autocomplete="off" required>
 
             <label for="description">Beschreibung</label>
-            <textarea id="description" name="description" rows="3"></textarea>
+            <textarea id="description" name="description" rows="3" required></textarea>
 
-            <button type="submit">Issue anlegen</button>
+            <div class="form-row">
+                <div class="field">
+                    <label for="roomNumber">Raum</label>
+                    <input id="roomNumber" name="roomNumber" autocomplete="off" placeholder="z. B. E46" required>
+                </div>
+                <div class="field">
+                    <label for="building">Gebäude</label>
+                    <select id="building" name="building" required>
+                        <option value="">Bitte wählen</option>
+                        <option value="ALT">Altbau</option>
+                        <option value="NEU">Neubau</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="category">Kategorie</label>
+                    <select id="category" name="category" required>
+                        <option value="">Bitte wählen</option>
+                        <option value="TECHNIK">Technik</option>
+                        <option value="MOBILIAR">Mobiliar</option>
+                        <option value="GEBAEUDE">Gebäude</option>
+                        <option value="SANITAER">Sanitär</option>
+                        <option value="SONSTIGES">Sonstiges</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="prio">Priorität</label>
+                    <select id="prio" name="prio" required>
+                        <option value="">Bitte wählen</option>
+                        <option value="NIEDRIG">Niedrig</option>
+                        <option value="MITTEL">Mittel</option>
+                        <option value="HOCH">Hoch</option>
+                    </select>
+                </div>
+            </div>
+
+            <label for="comment">Kommentar (optional)</label>
+            <textarea id="comment" name="comment" rows="2"></textarea>
+
+            <button type="submit">Meldung anlegen</button>
             <p id="form-message" class="message" role="status"></p>
         </form>
     </section>
 
     <section aria-labelledby="issues-heading">
         <div class="section-heading">
-            <h2 id="issues-heading">Issues</h2>
+            <h2 id="issues-heading">Meldungen</h2>
             <button id="reload-button" class="secondary" type="button">Neu laden</button>
         </div>
         <div id="issue-list" class="issue-list" aria-live="polite"></div>
@@ -40,7 +89,9 @@
     <article class="issue-card">
         <div>
             <h3></h3>
+            <p class="meta"></p>
             <p class="description"></p>
+            <p class="comment" hidden></p>
         </div>
         <label>
             Status
