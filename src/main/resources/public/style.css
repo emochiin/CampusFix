@@ -148,6 +148,68 @@ button.secondary {
     margin-bottom: 7px;
 }
 
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 0 0 12px;
+}
+
+.stat {
+    border-top: 5px solid #52616f;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgb(23 32 42 / 7%);
+    padding: 16px 18px;
+}
+
+.stat[data-status="OPEN"] {
+    border-top-color: #d08a00;
+}
+
+.stat[data-status="IN_PROGRESS"] {
+    border-top-color: #0b71c5;
+}
+
+.stat[data-status="DONE"] {
+    border-top-color: #168348;
+}
+
+.stat dt {
+    color: #52616f;
+    font-weight: 650;
+}
+
+.stat dd {
+    margin: 4px 0 0;
+    font-size: 2rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.field {
+    display: grid;
+    gap: 6px;
+}
+
+.comment {
+    margin: 7px 0 0;
+    color: #354554;
+    font-style: italic;
+}
+
+.meta {
+    margin-bottom: 7px;
+    color: #354554;
+    font-size: 0.92rem;
+}
+
 .description {
     margin-bottom: 0;
     color: #52616f;
